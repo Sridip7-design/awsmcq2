@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AWS & Data Science Quiz</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f0f2f5; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        #quiz-card { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-width: 600px; width: 100%; }
+        .question { font-size: 1.2rem; font-weight: bold; margin-bottom: 20px; color: #1a73e8; }
+        .option-btn { display: block; width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; background: #fff; cursor: pointer; font-size: 1rem; transition: 0.3s; text-align: left; }
+        .option-btn:hover { background-color: #f1f3f4; }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; }
+        #next-btn { margin-top: 20px; padding: 12px 25px; background: #1a73e8; color: white; border: none; border-radius: 5px; cursor: pointer; display: none; }
+        #score { font-weight: bold; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="score">Score: 0 / 10</div>
+    
+    <div id="quiz-card">
+        <div id="question-container">
+            <div class="question" id="q-text">Loading question...</div>
+            <div id="options-box"></div>
+        </div>
+        <button id="next-btn">Next Question</button>
+    </div>
+
+<script>
+    const quizData = [
+        { q: "Which AWS service is BEST suited to ingest data from a SaaS application?", a: ["Amazon Data Firehose", "AWS Data Pipeline", "Amazon AppFlow", "AWS App Mesh"], c: 2 },
+        { q: "Which storage option is used for highly curated data (central version of truth)?", a: ["Data pipeline", "Data warehouse", "Database", "Data lake"], c: 1 },
+        { q: "Which service is MOST commonly associated with data warehousing?", a: ["Amazon S3", "Kinesis Data Streams", "Amazon Neptune", "Amazon Redshift"], c: 3 },
+        { q: "Which service allows sharing block storage across multiple EC2 instances?", a: ["Amazon EFS", "Amazon Cognito", "Amazon S3", "Amazon Redshift"], c: 0 },
+        { q: "Which tool is NOT used to handle near real-time data?", a: ["Apache Storm", "Apache Pig", "Apache Flink", "AWS Lambda"], c: 1 },
+        { q: "How many layers does the Amazon EMR service architecture consist of?", a: ["Four", "Six", "Three", "Five"], c: 0 },
+        { q: "Which option is NOT a component of Apache Spark?", a: ["SQL", "Core", "GraphX", "Hudi"], c: 3 },
+        { q: "Which AWS service can help with labeling a dataset?", a: ["AWS ParallelCluster", "Amazon Elastic Inference", "Amazon FSx", "SageMaker Ground Truth"], c: 3 },
+        { q: "What percentage of a machine learning dataset should be training data?", a: ["20-30%", "70-80%", "10%", "50%"], c: 1 },
+        { q: "Which option is NOT a valid data preprocessing strategy?", a: ["Scaling", "Partitioning", "Compressing", "Cleaning"], c: 2 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    const qText = document.getElementById('q-text');
+    const optionsBox = document.getElementById('options-box');
+    const nextBtn = document.getElementById('next-btn');
+    const scoreDisplay = document.getElementById('score');
+
+    function loadQuiz() {
+        const data = quizData[currentQ];
+        qText.innerText = `${currentQ + 1}. ${data.q}`;
+        optionsBox.innerHTML = '';
+        nextBtn.style.display = 'none';
+
+        data.a.forEach((option, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = option;
+            btn.className = 'option-btn';
+            btn.onclick = () => selectAnswer(i, btn);
+            optionsBox.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(index, btn) {
+        const correct = quizData[currentQ].c;
+        const allBtns = document.querySelectorAll('.option-btn');
+        
+        allBtns.forEach(b => b.disabled = true);
+
+        if (index === correct) {
+            btn.classList.add('correct');
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            allBtns[correct].classList.add('correct');
+        }
+        
+        scoreDisplay.innerText = `Score: ${score} / 10`;
+        nextBtn.style.display = 'block';
+    }
+
+    nextBtn.onclick = () => {
+        currentQ++;
+        if (currentQ < quizData.length) {
+            loadQuiz();
+        } else {
+            document.getElementById('quiz-card').innerHTML = `<h2>Quiz Complete!</h2><p>You scored ${score} out of 10.</p><button onclick="location.reload()">Restart</button>`;
+        }
+    };
+
+    loadQuiz();
+</script>
+</body>
+</html>
